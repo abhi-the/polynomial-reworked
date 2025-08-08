@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Polynomial Quiz Game</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: white;
+        text-align: center;
+        padding: 20px;
+    }
+    .question {
+        font-size: 1.5em;
+        margin: 20px 0;
+    }
+    .timer {
+        font-size: 1.2em;
+        margin-bottom: 10px;
+    }
+    .feedback {
+        font-size: 1.5em;
+        margin: 20px 0;
+        font-weight: bold;
+    }
+    .correct {
+        color: #00ff7f;
+    }
+    .wrong {
+        color: #ff4c4c;
+    }
+    button {
+        padding: 10px 20px;
+        font-size: 1em;
+        margin: 5px;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+    }
+    .yes-btn {
+        background-color: #007bff;
+        color: white;
+    }
+    .no-btn {
+        background-color: #ff9800;
+        color: white;
+    }
+    .restart-btn {
+        background-color: #4caf50;
+        color: white;
+        margin-top: 20px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Polynomial Quiz Game</h1>
+<div class="timer">Time left: <span id="time">3</span>s</div>
+<div class="question" id="question">Loading...</div>
+<div>
+    <button class="yes-btn" onclick="checkAnswer('yes')">Yes</button>
+    <button class="no-btn" onclick="checkAnswer('no')">No</button>
+</div>
+<div class="feedback" id="feedback"></div>
+<div id="scoreDisplay"></div>
+<button class="restart-btn" style="display:none;" onclick="restartGame()">Restart</button>
+
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+const problems = [
+    { q: "x² + 3x + 2", ans: "yes" },
+    { q: "x^½ + 3.5x", ans: "no" },
+    { q: "5x³ - 2x + 7", ans: "yes" },
+    { q: "sin(x) + x²", ans: "no" },
+    { q: "4x^4 + 2x² + 1", ans: "yes" },
+    { q: "log(x) + x", ans: "no" },
+    { q: "2x + 3", ans: "yes" },
+    { q: "x^-2 + 4x", ans: "no" },
+    { q: "7x² - 5x + 4", ans: "yes" },
+    { q: "3x + √x", ans: "no" },
+    { q: "9x⁵ + 2x² - 1", ans: "yes" },
+    { q: "tan(x) + 2", ans: "no" },
+    { q: "x³ + x² + x + 1", ans: "yes" },
+    { q: "e^x + 2x", ans: "no" },
+    { q: "4x² + 5x + 6", ans: "yes" }
+];
+
+let current = 0;
+let score = 0;
+let timer;
+let timeLeft = 3;
+
+function loadQuestion() {
+    if (current >= problems.length) {
+        endGame();
+        return;
+    }
+    document.getElementById("question").textContent = "Is this a polynomial?\n" + problems[current].q;
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("time").textContent = "3";
+    timeLeft = 3;
+    timer = setInterval(countdown, 1000);
+}
+
+function countdown() {
+    timeLeft--;
+    document.getElementById("time").textContent = timeLeft;
+    if (timeLeft <= 0) {
+        clearInterval(timer);
+        showFeedback("Time Out! ❌", false);
+        nextQuestion();
+    }
+}
+
+function checkAnswer(answer) {
+    clearInterval(timer);
+    if (answer === problems[current].ans) {
+        score++;
+        showFeedback("Correct ✅", true);
+        document.getElementById("correctSound").play();
+    } else {
+        score -= 0.25;
+        showFeedback("Wrong ❌", false);
+        document.getElementById("wrongSound").play();
+    }
+    nextQuestion();
+}
+
+function showFeedback(msg, isCorrect) {
+    const fb = document.getElementById("feedback");
+    fb.textContent = msg;
+    fb.className = "feedback " + (isCorrect ? "correct" : "wrong");
+}
+
+function nextQuestion() {
+    setTimeout(() => {
+        current++;
+        loadQuestion();
+    }, 1000);
+}
+
+function endGame() {
+    document.getElementById("question").textContent = "Game Over! 🎯";
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("scoreDisplay").textContent = "Your score: " + score;
+    document.querySelector(".restart-btn").style.display = "inline-block";
+}
+
+function restartGame() {
+    current = 0;
+    score = 0;
+    document.getElementById("scoreDisplay").textContent = "";
+    document.querySelector(".restart-btn").style.display = "none";
+    loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
